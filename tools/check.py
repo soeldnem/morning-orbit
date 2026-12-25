@@ -12,10 +12,8 @@ def problems(ep,ledger=None):
     if len(set(ids))!=len(ids): p.append('segment ids are not unique')
     if any(not re.fullmatch(r'[a-z0-9-]+',i) for i in ids): p.append('segment ids: only a-z, 0-9 and -')
     words=sum(len(s['text'].split()) for s in S)
-    if not 780<=words<=1200: p.append(f'{words} words in total, wanted 780 to 1200 (about 5 to 8 minutes)')
-    if len({s['topic'] for s in body}&set(SCIENCE))<4: p.append('fewer than four different sciences')
-    if not any(s['topic']=='space' for s in body): p.append('no space story')
-    if not any(s['topic']=='economy' for s in body): p.append('no economy story, it belongs in every episode')
+    if not 500<=words<=1200: p.append(f'{words} words in total, wanted 500 to 1200 (about 3 to 8 minutes)')
+    if not 4<=len(body)<=8: p.append(f'{len(body)} stories, wanted the best 6 to 8, on a quiet day at least 4')
     for s in body:
         n=s['id']
         if s['topic'] not in BASE: p.append(f"{n}: unknown topic {s['topic']}")

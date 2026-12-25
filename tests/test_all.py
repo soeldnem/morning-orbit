@@ -7,16 +7,25 @@ def test_no_votes_neutral(): assert set(weights([],D).values())=={1}
 def test_one_vote_is_gentle(): assert 1<weights([v('space',1)],D)['space']<1.2
 def test_cap(): assert 1.4<weights([v('space',1)]*200,D)['space']<=1.5 and .5<=weights([v('earth',-1)]*200,D)['earth']<.6
 def test_fades(): assert weights([v('space',1,'2026-08-01')],D)['space']<weights([v('space',1)],D)['space']
-def test_rule_beats_votes(): assert 'markets' not in plan([v('markets',1)]*50,[{'topic':'markets','action':'drop'}],{},D)[0]
-def test_seconds_rule(): assert plan([v('markets',1)]*50,[{'topic':'markets','action':'seconds','value':40}],{},D)[0]['markets']==40
-def test_disliked_topic_still_gets_a_slot():
-    h={t:'2026-12-23' for t in SCIENCE}; h['earth']='2026-12-01'
-    p,e=plan([v('earth',-1)]*50,[],h,D); assert e=='earth' and 'earth' in p
-def test_four_different_sciences():
-    p,_=plan([v('physics',1)]*50,[],{t:'2026-12-23' for t in SCIENCE},D); assert sum(t in SCIENCE for t in p)==4
-def test_length_stays_in_window():
-    for x in ([],[v(t,1) for t in BASE]*50,[v(t,-1) for t in BASE]*50):
-        s=sum(plan(x,[],{},D)[0].values())+35; assert 180<=s<=600,s
+c=lambda t,s=4,k=None:{'key':k or t,'topic':t,'score':s}
+topics=lambda x:[i['topic'] for i in x]
+def test_rule_beats_votes():
+    p=plan([v('markets',1)]*50,[{'topic':'markets','action':'drop'}],{},D); assert 'markets' not in p['interest'] and pick([c('markets',5)],p)==[]
+def test_seconds_rule(): assert plan([v('markets',1)]*50,[{'topic':'markets','action':'seconds','value':40}],{},D)['seconds']['markets']==40
+def test_plan_takes_text_date(): assert plan([v('space',1)],[],{},'2026-12-24')==plan([v('space',1)],[],{},D)
+def test_no_topic_is_forced():
+    p=plan([],[],{},D); assert topics(pick([c('space'),c('space',4,'b'),c('markets')],p)) and 'economy' not in topics(pick([c('space'),c('economy',2)],p))
+def test_weak_stories_stay_out(): assert pick([c(t,2) for t in BASE],plan([],[],{},D))==[]
+def test_at_most_eight_and_three_per_topic():
+    x=pick([c('space',5,str(i)) for i in range(9)]+[c(t,3) for t in BASE if t!='space'],plan([],[],{},D)); assert len(x)==8 and topics(x).count('space')==3
+def test_better_story_wins(): x=pick([c('physics',3,'dull'),c('physics',5,'great')],plan([],[],{'physics':'2026-12-23'},D),most=1); assert x[0]['key']=='great'
+def test_votes_shift_the_choice():
+    pool=[c('economy'),c('markets')]; h={t:'2026-12-23' for t in SCIENCE}
+    assert topics(pick(pool,plan([],[],h,D),most=1))==['markets'] and topics(pick(pool,plan([v('economy',1)]*50+[v('markets',-1)]*50,[],h,D),most=1))==['economy']
+def test_surprise_even_if_disliked():
+    h={t:'2026-12-23' for t in SCIENCE}|{'earth':'2026-12-01'}; p=plan([v('earth',-1)]*50,[],h,D); assert p['surprise']=='earth'
+    pool=[c('space',5,str(i)) for i in range(4)]+[c(t,5) for t in BASE if t not in('earth','space')]; assert 'earth' in topics(pick(pool+[c('earth',3)],p)) and 'earth' not in topics(pick(pool+[c('earth',2)],p))
+def test_always_rule(): p=plan([],[{'topic':'economy','action':'always'}],{},D); assert 'economy' in topics(pick([c(t,5) for t in BASE if t!='economy']+[c('economy',3)],p))
 def test_stutter_found(): assert stutter('the US and China extend','the US and China and China extend')
 def test_no_false_stutter(): assert not stutter('a very very big rocket','a very very big rocket')
 def test_missing_text(): assert match('one two three four five six','one two')<.85
@@ -30,7 +39,11 @@ def test_good_episode_passes(): assert problems(episode())==[]
 def test_invented_number(): e=episode(); e['segments'][1]['text']+=' and 7.3 percent'; assert has(e,'7.3')
 def test_thousands_separator_matches(): e=episode(); s=e['segments'][4]; s['text']+=' 1,200'; s['facts']=['5','1200 units']; assert problems(e)==[]
 def test_index_names_blocked(): e=episode(); e['segments'][1]['text']+=' The DAX rose'; assert has(e,"'DAX'")
-def test_three_sciences_are_too_few(): e=episode(); e['segments'][4]['topic']='space'; assert has(e,'four different')
+def test_no_quota():
+    for gone in ('economy','space','markets'): e=episode(); e['segments']=[s for s in e['segments'] if s['topic']!=gone]; assert problems(e)==[],gone
+def test_story_count():
+    e=episode(); e['segments'][1:1]=[seg('chemistry')]; assert has(e,'9 stories')
+    e=episode(); e['segments']=e['segments'][:4]+e['segments'][-1:]; assert has(e,'3 stories')
 def test_economy_stays_short(): e=episode(); e['segments'][2]=seg('economy',words=130); assert has(e,'limited to 115')
 def test_repeat_blocked_followup_allowed():
     led={'stories':[{'date':'2026-12-20','key':'physics-key'}]}; e=episode(); assert has(e,'already covered',led)
@@ -51,8 +64,6 @@ def test_keeps_14_newest(tmp_path):
     for d in range(1,18): run(tmp_path,f'2026-12-{d:02d}')
     f=sorted(os.listdir(tmp_path/'docs/audio')); assert len(f)==14 and f[0]=='2026-12-04.mp3' and os.listdir(tmp_path/'page/audio')==['2026-12-17.mp3']
 def test_page_file_has_no_script_text(tmp_path): run(tmp_path,'2026-12-24'); assert 'text' not in json.loads((tmp_path/'page/episode.json').read_text())['segments'][0]
-def test_plan_takes_text_date(): assert plan([v('space',1)],[],{},'2026-12-24')==plan([v('space',1)],[],{},D)
-def test_economy_in_every_episode(): e=episode(); del e['segments'][2]; assert has(e,'no economy')
 import news
 from datetime import datetime,timezone
 RSS=b"""<?xml version="1.0"?><rss xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><item><title>A &amp;amp; B</title><link>https://x.org/1</link><pubDate>Thu, 24 Dec 2026 10:00:00 GMT</pubDate><description>short</description><content:encoded>&lt;p&gt;Long text here&lt;/p&gt;&lt;script&gt;bad()&lt;/script&gt;</content:encoded></item></channel></rss>"""
