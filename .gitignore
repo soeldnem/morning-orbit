@@ -1,0 +1,6 @@
+work/
+models/
+__pycache__/
+.pytest_cache/
+page/episode.json
+page/audio/

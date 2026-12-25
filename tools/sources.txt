@@ -1,0 +1,4 @@
+Read news with tools/news.py first (fetch, read, page, price, ecb, paper). It asks the publisher directly.
+WebFetch may return stored copies that are weeks old: check the retrieved_at note before using it for news.
+stockanalysis.com and many news sites refuse scripts. If news.py says SKIPPED, use another source, not another tool.
+Crossref often lags a few days behind for new studies; then take the date from the journal or press page.

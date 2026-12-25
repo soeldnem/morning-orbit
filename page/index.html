@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Morning Orbit</title>
+<meta name="claude:search" content="A personal daily news podcast page. Plays the latest episode with a dawn horizon that shows each story as a stretch of the arc, and lets the listener vote on every story, give reasons and write notes that shape the next episode. Podcast player, feedback form.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--sky:#f7b79c;--glow:#fbd9b8;--earth:#5a1a33;--ink:#2b0f1c;--paper:#fff6ef;--sun:#fffdf5;--hot:#c22f3f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h2{font-size:26px;line-height:1.1}
+.band{padding:28px max(5vw,16px)}.in{max-width:760px;margin:auto}
+button{font:inherit;color:inherit;background:none;border:1.5px solid var(--ink);border-radius:22px;min-height:44px;padding:0 16px;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+button[aria-pressed=true]{background:var(--earth);border-color:var(--earth);color:var(--paper)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:linear-gradient(var(--sky),var(--glow) 70%);padding-bottom:0}.top h1{font-size:clamp(32px,8vw,48px);line-height:1.05}
+.top{overflow:clip}.top svg{display:block;width:calc(100% + 2*max(5vw,16px));margin:8px calc(-1*max(5vw,16px)) 0;height:clamp(160px,43vw,260px);overflow:visible}.arc{cursor:pointer}
+.bar{background:var(--earth);color:var(--paper);padding-top:4px;position:relative}.bar .in{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.bar button{border-color:var(--paper)}#play{background:var(--paper);color:var(--earth);font-weight:700;min-width:96px}#now{flex:1 1 180px;font-weight:600}
+</style>
+<header class="band top"><div class="in"><h1>Morning Orbit</h1><p id="sub"></p></div>
+<svg id="sky" viewBox="0 0 400 168" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Episode timeline along the horizon"></svg></header>
+<section class="band bar"><div class="in"><button id="play">Play</button><button id="back" aria-label="Back 15 seconds">-15 s</button><button id="fwd" aria-label="Forward 30 seconds">+30 s</button><p id="now" aria-live="polite"></p></div><audio id="au" preload="metadata"></audio></section>
+<style>
+#list{list-style:none;margin:18px 0 0;padding:0}#list li{padding:18px 0;border-top:1.5px solid var(--sky)}
+#list h3{font-size:19px;line-height:1.2}.meta{font-size:14px;opacity:.8;margin:3px 0 12px}.row{display:flex;gap:8px;flex-wrap:wrap}.why{margin-top:10px}.why button{border-style:dashed;font-size:15px}
+.why button[aria-pressed=true]{border-style:solid}.jump{border:0;padding:0;min-height:0;text-align:left;font-weight:700;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:4px;border-radius:2px}
+</style>
+<main class="band"><div class="in"><h2>How was each story?</h2><p id="store" role="status" hidden></p><ul id="list"></ul></div></main>
+<style>.note{background:var(--glow)}textarea{width:100%;min-height:110px;margin:14px 0 10px;padding:12px;font:inherit;color:inherit;background:var(--paper);border:1.5px solid var(--ink);border-radius:10px}#send{background:var(--hot);border-color:var(--hot);color:#fff;font-weight:700}#msg{margin-top:10px;font-weight:600}
+.meta a{color:inherit}#store{margin-top:12px;font-weight:600;color:var(--hot)}.learn ul{padding:0;margin:14px 0 0;list-style:none}#chg{margin-bottom:34px!important}.learn li{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1.5px solid var(--sky)}.learn li span{flex:1}.learn li button{font-size:15px}</style>
+<section class="band note"><div class="in"><h2><label for="txt">Tell the editor</label></h2><textarea id="txt" placeholder="Less oil, more about Mars. Explain rate hikes in one sentence."></textarea><button id="send">Save for tomorrow</button><p id="msg" role="status"></p></div></section>
+<section class="band learn"><div class="in"><div id="new" hidden><h2>What changed today</h2><ul id="chg"></ul></div><h2>Rules the show follows</h2><ul id="rules"></ul></div></section>
+<script>
+{
+const $=i=>document.getElementById(i);
+(async()=>{
+let D;try{const q=await fetch('episode.json',{cache:'no-cache'});if(!q.ok)throw 0;D=await q.json()}catch{$('sub').textContent='The episode could not be loaded. Please reopen the page.';return}
+const au=$('au'),S=D.segments,T=D.duration;
+const col={intro:'#fff6ef',outro:'#fff6ef',markets:'#c22f3f',economy:'#e2703a',space:'#2b0f1c',physics:'#9c2a58',neuroscience:'#b5533c',medicine:'#d1495b',earth:'#7a2e2e'};
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+$('sub').textContent=new Date(D.date+'T12:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+', '+Math.round(T/60)+' minutes';
+// whole file up front, so jumping works even where the host has no range requests
+$('play').disabled=true;$('play').textContent='Loading';
+fetch(D.audio).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>{au.src=URL.createObjectURL(new Blob([b],{type:'audio/mpeg'}))}).catch(()=>{au.src=D.audio}).finally(()=>{$('play').disabled=false;$('play').textContent='Play'});
+// horizon: a wide circle, stories are stretches of its rim, the sun travels along it
+const R=330,cx=200,cy=392,A0=-Math.PI/2-.56,A1=-Math.PI/2+.56,ang=t=>A0+(A1-A0)*t/T,pt=(a,r)=>[(cx+r*Math.cos(a)).toFixed(1),(cy+r*Math.sin(a)).toFixed(1)].join(' ');
+const NS='http://www.w3.org/2000/svg',el=(n,o)=>{const e=document.createElementNS(NS,n);for(const k in o)e.setAttribute(k,o[k]);$('sky').append(e);return e};
+const halo=el('circle',{r:44,fill:'#fffdf5',opacity:.35}),sun=el('circle',{r:21,fill:'#fffdf5'});
+el('circle',{cx,cy,r:R,fill:'#5a1a33'});el('path',{d:`M${pt(A0-.2,R-26)}A${R-26} ${R-26} 0 0 1 ${pt(A1+.2,R-26)}`,fill:'none',stroke:'#7a2a49','stroke-width':14});
+S.forEach(s=>{const p=el('path',{d:`M${pt(ang(s.start)+.005,R)}A${R} ${R} 0 0 1 ${pt(ang(s.end)-.005,R)}`,fill:'none',stroke:col[s.topic]||'#9c2a58','stroke-width':11,class:'arc'});const t=document.createElementNS(NS,'title');t.textContent=s.title;p.append(t);p.onclick=()=>go(s.start)});
+const cur=()=>S.findLast(s=>au.currentTime>=s.start-.05)||S[0];
+function tick(){const a=ang(Math.min(au.currentTime,T));for(const c of[halo,sun]){c.setAttribute('cx',cx+(R+26)*Math.cos(a));c.setAttribute('cy',cy+(R+26)*Math.sin(a))}$('now').textContent=cur().title+', '+fmt(au.currentTime)+' of '+fmt(T)}
+const go=t=>{au.currentTime=t;au.play().catch(()=>{});tick()};
+au.ontimeupdate=tick;au.onplay=()=>$('play').textContent='Pause';au.onpause=()=>$('play').textContent='Play';
+$('play').onclick=()=>au.paused?au.play().catch(()=>{}):au.pause();$('back').onclick=()=>{au.currentTime=Math.max(0,au.currentTime-15);tick()};$('fwd').onclick=()=>{au.currentTime=Math.min(T,au.currentTime+30);tick()};tick();
+// storage: the artifact's database when it is there, otherwise memory (preview)
+const fb={};let db=null,rules=null;const chain={};
+const save=(p,d)=>{if(!db)return Promise.reject(new Error('no store'));return chain[p]=(chain[p]||Promise.resolve()).catch(()=>{}).then(()=>db.doc(p).set(d))};
+const warn=t=>{$('msg').textContent=t;$('store').textContent=t;$('store').hidden=false};const fail=()=>warn('That was not saved. Please try again.');const off=()=>{warn('Votes and notes cannot be saved right now.');$('rules').replaceChildren()};
+const WHY={1:['Go deeper','Follow this story'],'-1':['Too long','Too shallow','Not for me','Already knew it','Sounds wrong']};
+const mk=(txt,on,f,id)=>{const b=document.createElement('button');b.textContent=txt;b.id=id;b.setAttribute('aria-pressed',on);b.onclick=f;return b};
+const rows={};
+function draw(s){const f=fb[s.id]||{vote:0,reasons:[]},r=rows[s.id];r.v.replaceChildren(...[['More like this',1],['Less of this',-1]].map(([t,v])=>mk(t,f.vote===v,()=>set(s,{vote:f.vote===v?0:v,reasons:[]},`v-${s.id}-${v}`),`v-${s.id}-${v}`)));
+ r.w.replaceChildren(...(WHY[f.vote]||[]).map((t,i)=>mk(t,f.reasons.includes(t),()=>set(s,{vote:f.vote,reasons:f.reasons.includes(t)?f.reasons.filter(x=>x!==t):[...f.reasons,t]},`w-${s.id}-${i}`),`w-${s.id}-${i}`)))}
+function set(s,f,focus){fb[s.id]=f;draw(s);$(focus)?.focus();save('feedback/'+D.date+'_'+s.id,{date:D.date,segment:s.id,topic:s.topic,title:s.title,...f,at:new Date().toISOString()}).catch(fail)}
+S.filter(s=>!/intro|outro/.test(s.id)).forEach(s=>{const li=document.createElement('li'),h=document.createElement('h3'),j=document.createElement('button'),m=document.createElement('p'),v=document.createElement('div'),w=document.createElement('div');j.className='jump';j.textContent=s.title;j.id='j-'+s.id;j.onclick=()=>go(s.start);h.append(j);m.className='meta';m.append(s.topic[0].toUpperCase()+s.topic.slice(1)+', '+fmt(s.end-s.start)+' min. Source: ');s.sources.forEach((q,i)=>{if(i)m.append('; ');const t=q.name+' ('+q.date+')';if(/^https:\/\//.test(q.url||'')){const a=document.createElement('a');a.href=q.url;a.target='_blank';a.rel='noopener';a.textContent=t;m.append(a)}else m.append(t)});v.className='row';w.className='row why';li.append(h,m,v,w);$('list').append(li);rows[s.id]={v,w};draw(s)});
+function drawRules(){if(!rules||!rules.length){const li=document.createElement('li');li.textContent=rules?'No rules yet. Write a note above to set one.':'Loading your rules.';$('rules').replaceChildren(li);return}$('rules').replaceChildren(...rules.map(r=>{const li=document.createElement('li'),t=document.createElement('span');t.textContent=r.text;const b=document.createElement('button');b.textContent='Remove';b.setAttribute('aria-label','Remove rule: '+r.text);b.onclick=()=>{const old=rules;rules=rules.filter(x=>x!==r);drawRules();const {id,...body}=r;save('rules/'+id,{...body,active:false}).then(()=>{},()=>{rules=old;drawRules();fail()})};li.append(t,b);return li}))}drawRules();
+const K='orbit-draft';try{$('txt').value=localStorage.getItem(K)||''}catch{}$('txt').oninput=()=>{try{localStorage.setItem(K,$('txt').value)}catch{}};
+$('send').onclick=async()=>{const text=$('txt').value.trim();if(!text){$('msg').textContent='Write something first.';return}$('send').disabled=true;try{const at=new Date().toISOString();await save('notes/'+at.replace(/\D/g,''),{date:D.date,text,at,handled:false});$('txt').value='';try{localStorage.removeItem(K)}catch{}$('msg').textContent='Saved. It goes into the next episode.'}catch{fail()}$('send').disabled=false};
+if(D.changes?.length){$('new').hidden=false;$('chg').replaceChildren(...D.changes.map(t=>{const li=document.createElement('li');li.textContent=t;return li}))}
+(async()=>{const d=await window.claude?.use?.('db').catch(()=>null);if(!d){off();return}db=d;db.collection('feedback').where('date','==',D.date).onSnapshot(q=>q.docs.forEach(x=>{const f=x.data(),s=S.find(s=>s.id===f.segment);if(s&&rows[s.id]&&JSON.stringify([fb[s.id]?.vote,fb[s.id]?.reasons])!==JSON.stringify([f.vote,f.reasons])){fb[s.id]={vote:f.vote,reasons:[...f.reasons]};draw(s)}}),fail);db.collection('rules').onSnapshot(q=>{if(q.docs.length||!q.metadata.fromCache){rules=q.docs.map(x=>({...x.data(),id:x.id})).filter(r=>r.active!==false);drawRules()}},fail)})();
+})();
+}
+</script></body></html>
