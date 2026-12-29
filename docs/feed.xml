@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Morning Orbit</title><link>https://morning-orbit.invalid/</link><atom:link href="https://morning-orbit.invalid/feed.xml" rel="self" type="application/rss+xml"/><language>en</language><description>The day's best stories from space, science, the markets and the economy. Written and voiced by AI.</description><itunes:author>Morning Orbit</itunes:author><itunes:image href="https://morning-orbit.invalid/cover.jpg"/><itunes:category text="News"/><itunes:explicit>false</itunes:explicit><itunes:block>Yes</itunes:block><itunes:type>episodic</itunes:type>
+<item><title>Three newborn moons in Orion, perhaps</title><guid isPermaLink="false">morning-orbit-2026-12-29</guid><pubDate>Tue, 29 Dec 2026 04:30:00 +0000</pubDate><enclosure url="https://morning-orbit.invalid/audio/2026-12-29.mp3" length="3358140" type="audio/mpeg"/><itunes:duration>420</itunes:duration><itunes:explicit>false</itunes:explicit><description>0:18 Three possible newborn moons. Source: arXiv / Astrophysical Journal Letters, 9 Dec; Universe Today, 29 Dec
+1:15 The moon rocket reaches the pad. Source: NASA, 28 Dec; Space.com, 28 Dec
+1:58 Solid ground for the force inside the atom. Source: Quanta Magazine, 9 Dec
+2:57 Proteins that build stone. Source: UW Medicine via EurekAlert, 24 Dec; Science, 24 Dec
+3:41 Bacteria that keep a diary. Source: KAIST via EurekAlert, 26 Dec; Nature Chemical Biology, 10 Dec
+4:27 A blood test for Alzheimer's holds up. Source: WashU Medicine, 28 Dec; JAMA Neurology, 28 Dec
+5:21 Markets stay calm after strikes on Cuba. Source: Vanguard, fund page, 28 Dec; CBS News, 28 Dec
+5:56 A chip law without a signature. Source: CBS News, 28 Dec; T. Rowe Price, 24 Dec; Official Analysis, week ahead, 27 Dec</description></item>
 <item><title>A new pump for the space station</title><guid isPermaLink="false">morning-orbit-2026-12-28</guid><pubDate>Mon, 28 Dec 2026 04:30:00 +0000</pubDate><enclosure url="https://morning-orbit.invalid/audio/2026-12-28.mp3" length="3121902" type="audio/mpeg"/><itunes:duration>390</itunes:duration><itunes:explicit>false</itunes:explicit><description>0:18 A new pump for the space station. Source: NASA, 27 Dec; Spaceflight Now, 27 Dec
 1:16 A moon rocket goes to the pad. Source: NASA, Dec; NASA, 23 Dec; SpacePolicyOnline, 27 Dec
 2:12 A million-dollar puzzle, claimed in full. Source: Quanta Magazine, 21 Dec; MLQ.ai, 27 Dec; Math Observer, 22 Dec
