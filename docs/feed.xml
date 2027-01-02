@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>Morning Orbit</title><link>https://morning-orbit.invalid/</link><atom:link href="https://morning-orbit.invalid/feed.xml" rel="self" type="application/rss+xml"/><language>en</language><description>The day's best stories from space, science, the markets and the economy. Written and voiced by AI.</description><itunes:author>Morning Orbit</itunes:author><itunes:image href="https://morning-orbit.invalid/cover.jpg"/><itunes:category text="News"/><itunes:explicit>false</itunes:explicit><itunes:block>Yes</itunes:block><itunes:type>episodic</itunes:type>
+<item><title>Venus has a hidden companion</title><guid isPermaLink="false">morning-orbit-2027-01-02</guid><pubDate>Sat, 02 Jan 2027 04:30:00 +0000</pubDate><enclosure url="https://morning-orbit.invalid/audio/2027-01-02.mp3" length="3275894" type="audio/mpeg"/><itunes:duration>409</itunes:duration><itunes:explicit>false</itunes:explicit><description>0:16 Venus has a hidden companion. Source: The Daily Galaxy, 27 Dec; Orbital Wire, 20 Dec; The Astrophysical Journal Letters, 3 Dec
+1:30 The star that swallowed a star. Source: Universe Today, 31 Dec; Astronomy &amp; Astrophysics, 16 Dec; Orbital Wire, Dec
+2:34 A good weekend to look up. Source: NASA, 31 Dec; Universe Today, 31 Dec
+3:23 Bacteria can reset a cell's clock. Source: UC Santa Cruz via Mirage News, 1 Jan; Science Advances, 1 Jan
+4:16 One beginning for three problems. Source: University of Illinois via Mirage News, 1 Jan; Science Advances, 1 Jan
+5:02 Useful flaws for fusion magnets. Source: MIT, 31 Dec
+5:46 China answers a car ban. Source: CBS News, 1 Jan</description></item>
 <item><title>Voyager 1 is doing science again</title><guid isPermaLink="false">morning-orbit-2027-01-01</guid><pubDate>Fri, 01 Jan 2027 04:30:00 +0000</pubDate><enclosure url="https://morning-orbit.invalid/audio/2027-01-01.mp3" length="3188411" type="audio/mpeg"/><itunes:duration>398</itunes:duration><itunes:explicit>false</itunes:explicit><description>0:19 Voyager 1 is doing science again. Source: NASA, 22 Dec; Universe Today, 1 Jan
 1:08 A glimpse of the first stars?. Source: NASA Webb, 18 Dec; Universe Today, 29 Dec
 1:59 A new law steers NASA. Source: SpacePolicyOnline, 31 Dec; NASA, 31 Dec
